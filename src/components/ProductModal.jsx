@@ -10,25 +10,22 @@ const ProductModal = ({ product, onClose, onAddToCart }) => {
     };
   }, []);
 
-  // Երբ նոր ապրանք է բացվում, զրոյացնում ենք չափսը
   useEffect(() => {
     setSelectedSize(null);
   }, [product]);
 
   if (!product) return null;
 
-  // 1. Ստուգում ենք՝ արդյոք ապրանքն ունի իրական չափսեր (ոչ One Size, ոչ Adjustable)
   const hasRealSizes = product.sizes && 
                        product.sizes.length > 0 && 
                        !product.sizes.includes("One Size") && 
                        !product.sizes.includes("Adjustable");
 
-  // 2. Կոճակը արգելափակելու պայմանը (միայն եթե իրական չափսեր կան և չընտրված է)
   const isSizeMissing = hasRealSizes && !selectedSize;
 
   const handleAddToCart = () => {
     if (isSizeMissing) return;
-    onAddToCart(product, selectedSize || "One Size"); // Եթե չափս չկա, ուղարկում ենք "One Size"
+    onAddToCart(product, selectedSize || "One Size"); 
     onClose();
   };
 
@@ -49,26 +46,16 @@ const ProductModal = ({ product, onClose, onAddToCart }) => {
           ✕
         </button>
 
+        {/* ՁԱԽ ԿՈՂՄ - ՆԿԱՐԸ (Այժմ օգտագործում ենք միայն product.image-ը) */}
         <div className="w-full md:w-1/2 p-6 flex flex-col items-center justify-center bg-[#111]">
           <img 
-            src={product.images[0]} 
+            src={product.image} 
             alt={product.title} 
-            className="w-full h-auto max-h-[400px] object-contain rounded-lg shadow-lg mb-4"
+            className="w-full h-auto max-h-[400px] object-contain rounded-lg shadow-lg"
           />
-          {product.images.length > 1 && (
-            <div className="flex gap-2">
-              {product.images.map((img, index) => (
-                <img 
-                  key={index} 
-                  src={img} 
-                  alt={`${product.title} view ${index + 1}`} 
-                  className="w-16 h-16 object-cover rounded cursor-pointer border border-transparent hover:border-[#7a1a33]"
-                />
-              ))}
-            </div>
-          )}
         </div>
 
+        {/* ԱՋ ԿՈՂՄ - ՏԵՂԵԿԱՏՎՈՒԹՅՈՒՆ */}
         <div className="w-full md:w-1/2 p-8 overflow-y-auto">
           <p className="text-sm tracking-widest uppercase text-gray-400 mb-2">{product.category}</p>
           <h2 className="text-4xl font-serif mb-4">{product.title}</h2>
@@ -76,7 +63,6 @@ const ProductModal = ({ product, onClose, onAddToCart }) => {
           
           <p className="text-gray-300 mb-8 text-sm leading-relaxed">{product.description}</p>
 
-          {/* 3. ՉԱՓՍԵՐԻ ՀԱՏՎԱԾԸ - ցուցադրվում է միայն եթե իրական չափսեր կան */}
           {hasRealSizes && (
             <div className="mb-8">
               <h3 className="text-sm uppercase tracking-widest mb-3">
@@ -100,7 +86,6 @@ const ProductModal = ({ product, onClose, onAddToCart }) => {
             </div>
           )}
 
-          {/* 4. Եթե կարգավորվող է, ցույց ենք տալիս տեղեկատվություն */}
           {product.sizes && product.sizes.includes("Adjustable") && (
             <div className="mb-8 flex items-center gap-2 text-sm text-[#d7c1a5] bg-[#d7c1a5]/10 p-3 rounded-lg border border-[#d7c1a5]/20">
               <span>✨</span>
@@ -108,7 +93,6 @@ const ProductModal = ({ product, onClose, onAddToCart }) => {
             </div>
           )}
 
-          {/* 5. ADD TO BAG ԿՈՃԱԿԸ */}
           <button 
             onClick={handleAddToCart}
             disabled={isSizeMissing}
