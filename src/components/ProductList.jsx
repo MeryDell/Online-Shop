@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { fetchProducts } from "../api/productsApi";
 import JewelryLoader from "./Loader";
 
-function ProductList({ onAddToCart, onProductClick }) {
+function ProductList() {
     const [productsData, setProductsData] = useState([]);
     const [isloading, setIsloading] = useState(true);
     const [activeCategory, setActiveCategory] = useState("All pieces");
@@ -59,12 +59,7 @@ function ProductList({ onAddToCart, onProductClick }) {
 
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                 {filteredProducts.map((product) => (
-                    <ProductCard 
-                     key={product.id} 
-                     product={product} 
-                     onAddToCart={onAddToCart}
-                     onProductClick={onProductClick} 
-                    />
+                    <ProductCard key={product.id} product={product} />
                 ))}
             </div>
 
