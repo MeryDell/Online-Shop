@@ -3,35 +3,32 @@ import { useEffect, useState } from "react";
 import { fetchProducts } from "../api/productsApi";
 import JewelryLoader from "./Loader";
 
-function ProductList({ onAddToCart }) {
-
-    const [productsData, setProductsData] = useState([])
-    const [isloading, setIsloading] = useState(true)
+function ProductList() {
+    const [productsData, setProductsData] = useState([]);
+    const [isloading, setIsloading] = useState(true);
+    const [activeCategory, setActiveCategory] = useState("All pieces");
 
     useEffect(() => {
         async function loadProductds() {
-        try{
-            setIsloading(true);
-
-            const data = await fetchProducts();
-
-            setProductsData(data);
-        } catch {
-            console.log("error");
-        } finally {
-            setIsloading(false);
+            try {
+                setIsloading(true);
+                const data = await fetchProducts();
+                setProductsData(data);
+            } catch {
+                console.log("error");
+            } finally {
+                setIsloading(false);
+            }
         }
-    }
-    loadProductds();
+        loadProductds();
     }, []);
 
-    
+    const filteredProducts = activeCategory === "All pieces" 
+        ? productsData 
+        : productsData.filter(product => product.category === activeCategory);
 
     if (isloading) {
-        return(
-            <JewelryLoader />
-        )
-        
+        return <JewelryLoader />;
     }
     return (
         <section id="products" className="mx-auto max-w-7xl px-5 py-16 sm:px-8 md:py-20">
@@ -45,18 +42,24 @@ function ProductList({ onAddToCart }) {
             </div>
 
             <nav aria-label="Shop by category" className="mb-8 flex gap-2 overflow-x-auto pb-2">
-                {["All pieces", "Necklaces", "Rings", "Bracelets", "Jewelry sets"].map((category, index) => (
-                    <a key={category} href="#products" className={`whitespace-nowrap rounded-full border px-4 py-2 text-xs transition ${index === 0 ? "border-[#6f152e] bg-[#6f152e] text-white" : "border-white/10 text-white/55 hover:border-[#7b1833]/70 hover:text-[#eadbc7]"}`}>{category}</a>
+                {["All pieces", "Necklaces", "Rings", "Bracelets"].map((category) => (
+                    <button 
+                        key={category} 
+                        onClick={() => setActiveCategory(category)}
+                        className={`whitespace-nowrap rounded-full border px-4 py-2 text-xs transition ${
+                            activeCategory === category 
+                                ? "border-[#6f152e] bg-[#6f152e] text-white" 
+                                : "border-white/10 text-white/55 hover:border-[#7b1833]/70 hover:text-[#eadbc7]" 
+                        }`}
+                    >
+                        {category}
+                    </button>
                 ))}
             </nav>
 
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                {productsData.map((product) => (
-                    <ProductCard 
-                     key={product.id} 
-                     product={product} 
-                     onAddToCart={onAddToCart}
-                    />
+                {filteredProducts.map((product) => (
+                    <ProductCard key={product.id} product={product} />
                 ))}
             </div>
 
